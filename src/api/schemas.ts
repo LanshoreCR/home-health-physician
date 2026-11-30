@@ -13,9 +13,9 @@ import { z } from 'zod';
 export const requestStatusSchema = z.enum([
   'newreq',
   'duplicate',
-  'modify',
   'denied',
   'approved',
+  'exportfile',
   'imported',
   'completed',
 ]);
@@ -57,6 +57,8 @@ export const physicianRequestSchema = z.object({
   requesterEmail: z.string(),
   requestedSource: z.string(),
   first: z.string(),
+  /** Default '' para tolerar una API que todavía no manda el campo. */
+  middleInitial: z.string().default(''),
   last: z.string(),
   npi: z.string(),
   degree: z.string(),
@@ -102,6 +104,8 @@ export const lookupsSchema = z.object({
   requestedSources: z.array(lookupItemSchema),
   /** Con default: si el front sale antes que el API, el form sigue cargando y solo el dropdown queda vacío. */
   specialties: z.array(lookupItemSchema).default([]),
+  /** Mismo default que specialties: un API anterior no la manda todavía. */
+  taxonomyCodes: z.array(lookupItemSchema).default([]),
 });
 
 export const currentUserSchema = z.object({
@@ -130,6 +134,18 @@ const optional = (max: number) =>
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * Espejo de [TenDigitPhone] del backend: cuentan solo los dígitos (guiones,
+ * espacios, paréntesis y puntos son formato) y tienen que ser exactamente 10.
+ * El vacío lo reporta min(1), así el campo muestra un solo error.
+ */
+const PHONE_SEPARATORS = /[\s\-().]/g;
+const phone = (label: string) =>
+  required(20).refine(
+    (v) => v === '' || /^\d{10}$/.test(v.replace(PHONE_SEPARATORS, '')),
+    `${label} must be 10 digits`,
+  );
+
 /** Tope propio del cliente para texto libre: más estricto que el DataAnnotation del backend. */
 const TEXT_MAX = 50;
 
@@ -154,6 +170,11 @@ export const saveRequestSchema = z.object({
   requesterEmail: required(256).pipe(z.email('Enter a valid email address')),
   requestedSource: required(20),
   first: required(TEXT_MAX),
+  middleInitial: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z]?$/, 'Middle initial must be a single letter')
+    .transform(emptyToNull),
   last: required(TEXT_MAX),
   npi: z.string().trim().regex(/^\d{10}$/, 'NPI must be 10 digits'),
   degree: required(20),
@@ -179,8 +200,8 @@ export const saveRequestSchema = z.object({
   city: required(TEXT_MAX),
   state: required(20),
   zip: required(10),
-  phone: required(12),
-  fax: required(12),
+  phone: phone('Phone'),
+  fax: phone('Fax'),
   officeVital: optional(20),
   officeOrder: optional(20),
   officePhysicianGroup: optional(TEXT_MAX),
