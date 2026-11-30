@@ -15,6 +15,7 @@ export const requestStatusSchema = z.enum([
   'duplicate',
   'denied',
   'approved',
+  'exportfile',
   'imported',
   'completed',
 ]);
