@@ -152,6 +152,7 @@ export function RequestDetail({
             <Card eyebrow="Physician">
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '20px' }}>
                 <DetailField editing={editing} name="first" label="First name" required />
+                <DetailField editing={editing} name="middleInitial" label="Middle initial" kind="initial" />
                 <DetailField editing={editing} name="last" label="Last name" required />
                 <DetailField editing={editing} name="degree" label="Degree" kind="catalog" catalog="degrees" required />
                 <DetailField editing={editing} name="branch" label="Branch code" kind="mono" required />
@@ -163,7 +164,7 @@ export function RequestDetail({
                 <DetailField editing={editing} name="licenseState" label="License state" kind="catalog" catalog="states" />
                 <DetailField editing={editing} name="licenseExp" label="License expiration" kind="date" />
                 <DetailField editing={editing} name="specialty" label="Specialty" kind="catalog" catalog="specialties" />
-                <DetailField editing={editing} name="taxonomy" label="Taxonomy" />
+                <DetailField editing={editing} name="taxonomy" label="Taxonomy code" kind="search" catalog="taxonomyCodes" />
                 <DetailField editing={editing} name="physicianGroup" label="Physician group" />
               </div>
             </Card>
