@@ -28,6 +28,14 @@ export const CLOSABLE_STATUSES: RequestStatus[] = ['denied', 'duplicate', 'impor
  */
 export const COMPLETED: RequestStatus = 'completed';
 
+/**
+ * Exported to File lo pone solo el export (approved → exportfile) y el scheduler
+ * lo pasa a imported dos horas después. No se elige a mano: no sale en el
+ * dropdown del detalle, pero sí en el filtro de la lista para encontrarlas.
+ * Espejo de RequestStatuses.IsSystemOnly en la API.
+ */
+export const SYSTEM_STATUSES: RequestStatus[] = ['exportfile'];
+
 /** States that fire a response back to the requester. */
 export const TRIGGER_STATUSES: RequestStatus[] = ['denied', 'approved'];
 
