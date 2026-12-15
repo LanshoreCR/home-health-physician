@@ -9,7 +9,7 @@ const SUB: Record<string, string> = {
   duplicate: 'Possible duplicate · needs resolution',
   denied: 'Denied · requester notified',
   approved: 'Approved · ready to export',
-  exportfile: 'Exported automatically · moves to HCHB on the next run',
+  exportfile: 'Exported to file · moves to Imported Into HCHB 2 hours after export',
   imported: 'In HCHB · out of the export batch',
   completed: 'Loaded to chart or closed · done',
 };
