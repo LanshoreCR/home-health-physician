@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { toOptions } from '../api/schemas';
 import { catalogFrom, labelFrom, useCatalogsStore, type CatalogName } from '../store/catalogs';
-import { COMPLETED, EXPORTABLE_STATUSES } from '../data/types';
+import { COMPLETED, EXPORTABLE_STATUSES, SYSTEM_STATUSES } from '../data/types';
 import type { RequestStatus } from '../data/types';
 
 /**
@@ -51,18 +51,26 @@ export function useCatalogOptions(name: CatalogName, current?: string) {
  * Loaded to Chart/Closed de la lista. Por eso no aparece ni en el dropdown del
  * detalle ni en el filtro. La excepción es una request que ya está completed:
  * su status actual se sigue mostrando para que el <select> no mienta.
+ *
+ * Los SYSTEM_STATUSES (Exported to File) tampoco se eligen a mano, con la misma
+ * excepción; a diferencia de completed, sí van en el filtro.
  */
 export function useStatusOptions(current?: RequestStatus) {
   const options = useCatalogOptions('requestStatuses', current);
   return useMemo(
-    () => options.filter((option) => option.value !== COMPLETED || option.value === current),
+    () => options.filter((option) =>
+      option.value === current ||
+      (option.value !== COMPLETED && !SYSTEM_STATUSES.includes(option.value as RequestStatus))),
     [options, current],
   );
 }
 
 export function useStatusFilterOptions() {
-  const options = useStatusOptions();
-  return useMemo(() => [{ value: 'all', label: 'All' }, ...options], [options]);
+  const options = useCatalogOptions('requestStatuses');
+  return useMemo(
+    () => [{ value: 'all', label: 'All' }, ...options.filter((option) => option.value !== COMPLETED)],
+    [options],
+  );
 }
 
 export function useRequestedSourceFilterOptions() {
