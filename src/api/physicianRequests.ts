@@ -22,7 +22,6 @@ const PATH = '/physicianrequests';
 export interface ListFilters {
   search?: string;
   status?: StatusFilter;
-  branch?: string;
   requestedSource?: string;
 }
 
@@ -38,7 +37,6 @@ export async function listRequests(
   const query = buildQuery({
     search: filters.search,
     status: omitAll(filters.status),
-    branch: omitAll(filters.branch),
     requestedSource: omitAll(filters.requestedSource),
   });
   const data = await api.get<unknown>(`${PATH}${query}`, signal);
