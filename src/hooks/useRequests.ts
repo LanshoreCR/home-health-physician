@@ -22,7 +22,8 @@ function useDebounced(value: string, ms: number): string {
   return debounced;
 }
 
-export function useRequests(search: string, status: StatusFilter, branch: string, requestedSource: string) {
+/** Branch no viaja: se filtra en el cliente (ver useVisibleRequests), el proc hace match exacto. */
+export function useRequests(search: string, status: StatusFilter, requestedSource: string) {
   const [data, setData] = useState<ListState>(EMPTY);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +36,7 @@ export function useRequests(search: string, status: StatusFilter, branch: string
     setLoading(true);
     setError(null);
 
-    listRequests({ search: debouncedSearch, status, branch, requestedSource }, controller.signal)
+    listRequests({ search: debouncedSearch, status, requestedSource }, controller.signal)
       .then((result) => {
         setData(result);
         setLoading(false);
@@ -48,7 +49,7 @@ export function useRequests(search: string, status: StatusFilter, branch: string
       });
 
     return () => controller.abort();
-  }, [debouncedSearch, status, branch, requestedSource, reloadKey]);
+  }, [debouncedSearch, status, requestedSource, reloadKey]);
 
   const refetch = useCallback(() => setReloadKey((key) => key + 1), []);
 

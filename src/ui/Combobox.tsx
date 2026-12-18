@@ -15,6 +15,8 @@ interface ComboboxProps {
   placeholder?: string;
   invalid?: boolean;
   disabled?: boolean;
+  /** Sin borde ni fondo propios, para meterlo dentro de otro control (los filtros de la lista). */
+  bare?: boolean;
 }
 
 /**
@@ -24,7 +26,7 @@ interface ComboboxProps {
  */
 export function Combobox({
   name, value, options, onChange, onBlur, ref,
-  placeholder = 'Type to search…', invalid = false, disabled = false,
+  placeholder = 'Type to search…', invalid = false, disabled = false, bare = false,
 }: ComboboxProps) {
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
@@ -77,7 +79,7 @@ export function Combobox({
   const shown = open ? query : selected?.label ?? value;
 
   return (
-    <div style={{ position: 'relative' }}>
+    <div style={{ position: 'relative', height: bare ? '100%' : undefined }}>
       <input
         ref={ref}
         name={name}
@@ -102,7 +104,13 @@ export function Combobox({
           setQuery('');
           onBlur?.();
         }}
-        style={{
+        style={bare ? {
+          width: '100%', height: '100%', boxSizing: 'border-box',
+          padding: value && !disabled ? '0 28px 0 0' : 0,
+          background: 'transparent', border: 'none', outline: 'none',
+          fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', color: 'var(--text-body)',
+          textOverflow: 'ellipsis',
+        } : {
           width: '100%', height: 'var(--input-h)', boxSizing: 'border-box',
           padding: value && !disabled ? '0 36px 0 12px' : '0 12px',
           background: disabled ? 'var(--surface-subtle)' : 'var(--surface-card)',
@@ -123,7 +131,7 @@ export function Combobox({
           // mousedown y no click: así el input no pierde el foco antes de limpiar.
           onMouseDown={(e) => { e.preventDefault(); onChange(''); setQuery(''); }}
           style={{
-            position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)',
+            position: 'absolute', right: bare ? 0 : '8px', top: '50%', transform: 'translateY(-50%)',
             width: '24px', height: '24px', padding: 0, border: 'none', background: 'none',
             color: 'var(--slate-400)', cursor: 'pointer', fontSize: '18px', lineHeight: 1,
           }}
