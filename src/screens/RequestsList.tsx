@@ -5,7 +5,8 @@ import { Skeleton } from '../ui/Skeleton';
 import { StatusBadge } from '../ui/StatusBadge';
 import { formatCreated } from '../api/dates';
 import { useLabelFor, useRequestedSourceFilterOptions, useStatusFilterOptions } from '../hooks/useLookups';
-import { ALL, nextSort, useRequesterOptions, useVisibleRequests } from '../hooks/useListView';
+import { ALL, nextSort, useBranchOptions, useRequesterOptions, useVisibleRequests } from '../hooks/useListView';
+import { Combobox } from '../ui/Combobox';
 import type { Sort, SortDir, SortKey } from '../hooks/useListView';
 import { CLOSABLE_STATUSES, COMPLETED } from '../data/types';
 import type { PhysicianRequestListItem, StatusFilter } from '../data/types';
@@ -120,18 +121,18 @@ export function RequestsList({
   onOpen, onNew, onExport, onMarkLoaded, loadingId,
   canCreate, canExport, canMarkLoaded,
 }: RequestsListProps) {
-  const branchOptions = [{ value: ALL, label: 'All' }, ...branches.map((b) => ({ value: b, label: b }))];
+  const branchOptions = useBranchOptions(branches);
   const statusOptions = useStatusFilterOptions();
   const requestedSourceOptions = useRequestedSourceFilterOptions();
   const requesterOptions = useRequesterOptions(requests, requesterFilter);
-  const visible = useVisibleRequests(requests, requesterFilter, sort);
+  const visible = useVisibleRequests(requests, branchFilter, requesterFilter, sort);
 
   /**
-   * Con el filtro de Requester puesto el conteo del servidor deja de describir
-   * lo que se ve, y exportableCount ya no se puede recalcular acá: la fila de
-   * lista no trae exportedAt. Así que se muestra lo que sí es cierto.
+   * Con el filtro de Branch o de Requester puesto el conteo del servidor deja de
+   * describir lo que se ve, y exportableCount ya no se puede recalcular acá: la
+   * fila de lista no trae exportedAt. Así que se muestra lo que sí es cierto.
    */
-  const filteredByRequester = requesterFilter !== ALL;
+  const filteredInClient = branchFilter !== ALL || requesterFilter !== ALL;
 
   return (
     <div style={{ background: 'var(--surface-page)', maxWidth: 'var(--page-max)', margin: '0 auto' }}>
@@ -140,7 +141,7 @@ export function RequestsList({
           <div>
             <h1 style={{ margin: '0 0 6px', fontFamily: 'var(--font-sans)', fontWeight: 700, fontSize: 'var(--fs-page-title)', color: 'var(--text-heading)', letterSpacing: 'var(--ls-tight)' }}>Physician requests</h1>
             <p style={{ margin: 0, fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', color: 'var(--text-muted)' }}>
-              {filteredByRequester
+              {filteredInClient
                 ? `${visible.length} requests`
                 : `${totalCount} requests · ${exportableCount} ready to export`}
             </p>
@@ -162,7 +163,7 @@ export function RequestsList({
             />
           </div>
           <FilterSelect label="Status" value={statusFilter} options={statusOptions} onChange={(v) => onStatusFilterChange(v as StatusFilter)} />
-          <FilterSelect label="Branch" value={branchFilter} options={branchOptions} onChange={onBranchFilterChange} />
+          <FilterCombobox label="Branch" value={branchFilter} options={branchOptions} onChange={onBranchFilterChange} />
           <FilterSelect label="Requester" value={requesterFilter} options={requesterOptions} onChange={onRequesterFilterChange} />
           <FilterSelect label="Requested source" value={requestedSourceFilter} options={requestedSourceOptions} onChange={onRequestedSourceFilterChange} />
         </div>
@@ -262,6 +263,32 @@ function FilterSelect({ label, value, options, onChange }: {
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--slate-400)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ pointerEvents: 'none', flexShrink: 0 }}><polyline points="6 9 12 15 18 9" /></svg>
+    </div>
+  );
+}
+
+/**
+ * Como FilterSelect pero se escribe para buscar: con cientos de branch codes un
+ * <select> obliga a scrollear. Vacío equivale a "All"; la × lo devuelve ahí.
+ */
+function FilterCombobox({ label, value, options, onChange }: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: '180px', maxWidth: '260px', height: 'var(--control-h)', padding: '0 12px', background: 'var(--surface-card)', border: '1px solid var(--border-field)', borderRadius: 'var(--radius-md)', fontFamily: 'var(--font-sans)', fontSize: 'var(--fs-body)', color: 'var(--text-body)' }}>
+      <span style={{ color: 'var(--text-faint)', whiteSpace: 'nowrap' }}>{label}:</span>
+      <div style={{ flex: 1, minWidth: 0, height: '100%' }}>
+        <Combobox
+          bare
+          value={value === ALL ? '' : value}
+          options={options}
+          onChange={(next) => onChange(next === '' ? ALL : next)}
+          placeholder="All"
+        />
+      </div>
     </div>
   );
 }
