@@ -368,7 +368,7 @@ function Row({ r, last, onOpen, onMarkLoaded, busy, canMarkLoaded }: {
 function loadedHint(status: PhysicianRequestListItem['status'], canMarkLoaded: boolean): string {
   if (status === COMPLETED) return 'Already loaded to the chart or closed';
   if (status === 'approved') return 'Available once the approved request is exported to HCHB';
-  if (status === 'exportfile') return 'Available once it moves to Imported Into HCHB, 2 hours after export';
+  if (status === 'exportfile') return 'Available once it moves to Imported Into HCHB, 1 hour after export';
   if (!CLOSABLE_STATUSES.includes(status)) return 'Available once the request is denied, duplicated or imported to HCHB';
   if (!canMarkLoaded) return 'You do not have access to change this';
   return 'Mark as loaded to the chart or closed';
