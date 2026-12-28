@@ -134,6 +134,10 @@ const optional = (max: number) =>
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Espejo del [Range] de LicenseExp en el backend. En ISO el orden alfabético es el cronológico. */
+const LICENSE_EXP_MIN = '1900-01-01';
+const LICENSE_EXP_MAX = '2100-12-31';
+
 /**
  * Espejo de [TenDigitPhone] del backend: cuentan solo los dígitos (guiones,
  * espacios, paréntesis y puntos son formato) y tienen que ser exactamente 10.
@@ -189,6 +193,10 @@ export const saveRequestSchema = z.object({
     .string()
     .trim()
     .refine((v) => v === '' || ISO_DATE.test(v), 'Use the YYYY-MM-DD format')
+    .refine(
+      (v) => !ISO_DATE.test(v) || (v >= LICENSE_EXP_MIN && v <= LICENSE_EXP_MAX),
+      'License expiration must be between 1900 and 2100',
+    )
     .transform(emptyToNull),
   specialty: optional(TEXT_MAX),
   taxonomy: optional(20),
@@ -206,7 +214,7 @@ export const saveRequestSchema = z.object({
   officeOrder: optional(20),
   officePhysicianGroup: optional(TEXT_MAX),
   admissionCoordinator: optional(TEXT_MAX),
-  additionalDetails: z.string().trim().transform(emptyToNull),
+  additionalDetails: optional(4000),
 });
 
 export type SaveRequestBody = z.infer<typeof saveRequestSchema>;

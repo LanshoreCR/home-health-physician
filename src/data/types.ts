@@ -30,7 +30,7 @@ export const COMPLETED: RequestStatus = 'completed';
 
 /**
  * Exported to File lo pone solo el export (approved → exportfile) y el scheduler
- * lo pasa a imported dos horas después. No se elige a mano: no sale en el
+ * lo pasa a imported una hora después. No se elige a mano: no sale en el
  * dropdown del detalle, pero sí en el filtro de la lista para encontrarlas.
  * Espejo de RequestStatuses.IsSystemOnly en la API.
  */
